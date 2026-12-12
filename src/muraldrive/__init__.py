@@ -1,0 +1,1 @@
+"""MuralDrive lightbox installation workbench."""
