@@ -5,6 +5,7 @@ from .canvas.contracts import Absent, integer, shape, word
 from .capture import service as capture
 from .emitter import service as emitter
 from .frame import service as frame
+from .frame.compose import compose_frame
 from .harness import service as harness
 from .resample import service as resample
 
@@ -212,8 +213,8 @@ READ = {
     'ledger':lambda db,spec,body:archive.counts(db),'integrity':lambda db,spec,body:archive.check_snapshot(db),
     'emissions':emitted_history,'transitions':transitions,
 }
-WRITE = {'compile':frame.compile_frame,'import-frame':frame.import_frame,'scan-wires':harness.change,
-         'light':emitter.light,'send-addresses':emitter.addressed}
+WRITE = {'compile':frame.compile_frame,'compose':compose_frame,'import-frame':frame.import_frame,
+         'scan-wires':harness.change,'light':emitter.light,'send-addresses':emitter.addressed}
 COMMANDS = sorted(set(READ)|set(WRITE)|{'install'})
 
 

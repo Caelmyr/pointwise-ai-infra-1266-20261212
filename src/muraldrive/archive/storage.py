@@ -5,15 +5,18 @@ import sqlite3
 
 VERSION = 1
 TABLES = (
-    'CREATE TABLE wall (singleton INTEGER PRIMARY KEY CHECK(singleton=1), body TEXT NOT NULL)',
-    '''CREATE TABLE scans (scan TEXT PRIMARY KEY, epoch INTEGER NOT NULL UNIQUE,
+    'CREATE TABLE IF NOT EXISTS wall (singleton INTEGER PRIMARY KEY CHECK(singleton=1), body TEXT NOT NULL)',
+    '''CREATE TABLE IF NOT EXISTS scans (scan TEXT PRIMARY KEY, epoch INTEGER NOT NULL UNIQUE,
                            request TEXT NOT NULL, result TEXT NOT NULL)''',
-    'CREATE TABLE frames (frame TEXT PRIMARY KEY, body TEXT NOT NULL)',
-    '''CREATE TABLE emissions (attempt TEXT PRIMARY KEY, frame TEXT NOT NULL REFERENCES frames(frame),
-                               request TEXT NOT NULL, result TEXT NOT NULL)''',
-    '''CREATE TABLE lamps (address TEXT PRIMARY KEY, brightness INTEGER NOT NULL,
+    'CREATE TABLE IF NOT EXISTS frames (frame TEXT PRIMARY KEY, body TEXT NOT NULL)',
+    '''CREATE TABLE IF NOT EXISTS emissions (attempt TEXT PRIMARY KEY,
+                           frame TEXT NOT NULL REFERENCES frames(frame),
+                           request TEXT NOT NULL, result TEXT NOT NULL)''',
+    '''CREATE TABLE IF NOT EXISTS lamps (address TEXT PRIMARY KEY, brightness INTEGER NOT NULL,
                             attempt TEXT NOT NULL REFERENCES emissions(attempt))''',
-    'CREATE INDEX emissions_frame ON emissions(frame)',
+    'CREATE INDEX IF NOT EXISTS emissions_frame ON emissions(frame)',
+    '''CREATE TABLE IF NOT EXISTS compositions (edition TEXT PRIMARY KEY, content TEXT NOT NULL,
+                           frame TEXT NOT NULL REFERENCES frames(frame), report TEXT NOT NULL)''',
 )
 
 
@@ -37,12 +40,11 @@ def version(db):
 
 
 def initialize(db):
-    if version(db) == VERSION:
-        return
+    revision = version(db)
     with transaction(db,True):
-        if version(db) == 0:
-            for statement in TABLES:
-                db.execute(statement)
+        for statement in TABLES:
+            db.execute(statement)
+        if revision == 0:
             db.execute(f'PRAGMA user_version={VERSION}')
 
 

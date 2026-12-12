@@ -65,13 +65,14 @@ class TestEmitter(WallTest):
             self.call('send-addresses',attempt='maintenance',frame=prepared['frame'],epoch=0,writes=initial['writes'])
         self.assertEqual(self.call('ledger')['attempts'],1)
 
-    def test_attempt_comparison_reports_real_channel_for_each_changed_cell(self):
+    def test_relight_after_rewire_tracks_current_wires_not_draft_wires(self):
         image = self.operator_image()
-        self.show(image,'first')
+        first = self.show(image,'first')
         self.call('scan-wires',wiring())
-        self.show(image,'second')
+        second = self.show(image,'second')
         result = self.call('attempt-diff',before='first',after='second')
         self.assertEqual(result['epochs'],[0,1])
         self.assertTrue(result['same_frame'])
-        self.assertEqual([row['current_address'] for row in result['changed']],['R1','R0'])
-        self.assertEqual(result['delta_total'],0)
+        self.assertEqual(result['changed'],[])
+        self.assertEqual([first['writes']['R1'],second['writes']['R1']],[1,2])
+        self.assertEqual(second['lamps'],[1,2,2,1])

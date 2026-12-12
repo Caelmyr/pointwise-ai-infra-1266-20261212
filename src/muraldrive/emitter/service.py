@@ -10,14 +10,22 @@ from .controller import commit, digest_report
 
 
 def light(db, spec, body):
+    """Light an image at the wiring that is live inside the commit transaction.
+
+    The buffer is built from the current scan, not from the scan that was
+    current when the image was drafted.  A harness re-scan between compose and
+    the first light-up therefore moves each logical cell to its present
+    address, and both cabinet buffers change in the same transaction.  The
+    historical receipt still records the draft epoch plus the wired epoch, so
+    audits replay old receipts under their own wiring.
+    """
     request = Send.parse(body)
     previous = archive.replay(db,request.attempt,body)
     if previous is not None:
         return previous
     image = frame.read(db,request.frame)
     live = harness.current(db,spec)
-    draft = harness.at(db,spec,image.epoch)
-    writes = harness.encode(spec,image.levels,draft)
+    writes = harness.encode(spec,image.levels,live)
     return commit(db,spec,image,live,request,body,writes)
 
 

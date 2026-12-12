@@ -15,9 +15,11 @@ def options():
     for name in COMMANDS:
         runner = actions.add_parser(name)
         runner.add_argument('--json',type=Path)
-        if name in ('compile','inspect-capture','projection'):
+        if name in ('compile','compose','inspect-capture','projection'):
             runner.add_argument('--capture',nargs='+')
             runner.add_argument('--width',type=int,default=16)
+        if name == 'compose':
+            runner.add_argument('--edition')
     daemon = actions.add_parser('serve')
     daemon.add_argument('--host',default='127.0.0.1')
     daemon.add_argument('--port',type=int,default=8000)
@@ -36,7 +38,10 @@ def payload(args):
     if getattr(args,'capture',None):
         if args.json:
             raise ValueError('supply a JSON request or a camera file')
-        return {'files':args.capture,'width':args.width}
+        body = {'files':args.capture,'width':args.width}
+        if getattr(args,'edition',None) is not None:
+            body['edition'] = args.edition
+        return body
     if args.json:
         return json.loads(args.json.read_text(encoding='utf-8'))
     content = '' if sys.stdin.isatty() else sys.stdin.read()

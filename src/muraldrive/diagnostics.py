@@ -15,9 +15,11 @@ from .workbench import invoke
 def demo(path):
     samples = Path('examples')
     invoke(path,'install',json.loads((samples/'layout.json').read_text()))
-    frame = invoke(path,'compile',{'files':[str(samples/'initial.jsonl')],'width':3})
+    frame = invoke(path,'compose',{'edition':'demo-edition','files':[
+        str(samples/'initial.jsonl'),str(samples/'corrected.jsonl')],'width':3})
+    invoke(path,'scan-wires',json.loads((samples/'harness-scan.json').read_text()))
     receipt = invoke(path,'light',{'frame':frame['frame'],'attempt':'demo-light'})
-    return {'frame':frame,'receipt':receipt,'display':invoke(path,'readback',{}),
+    return {'compose':frame,'receipt':receipt,'display':invoke(path,'readback',{}),
             'audit':invoke(path,'audit',{'attempt':'demo-light'})}
 
 
